@@ -9,6 +9,35 @@ import arrowRightIcon from '../../assets/arrowbotton.svg';
 import defaultIcon from '@/assets/icon.svg';
 import leftArrowIcon from '../../assets/home/left.svg';
 import rightArrowIcon from '../../assets/home/right.svg';
+import guideImage1 from '../../assets/home/guide1.png';
+import guideImage2 from '../../assets/home/guide2.png';
+import guideImage3 from '../../assets/home/guide3.png';
+
+const CHROME_EXTENSION_URL =
+  'https://chromewebstore.google.com/detail/mcopeajamebfhoalilihlmjfllgdpbkn';
+
+// 프로젝트가 하나도 없을 때 리콜 배너 자리에 보여주는 사용 가이드
+const GUIDE_CARDS = [
+  {
+    id: 'extension',
+    image: guideImage1,
+    title: '크롬확장 프로그램으로\n빠르게 링크를 저장하기',
+    caption: '크롬확장 프로그램 다운 받으러 가기 →',
+    url: CHROME_EXTENSION_URL,
+  },
+  {
+    id: 'project',
+    image: guideImage2,
+    title: '저장한 링크를 내 목적에 맞게\n다시 모아봐요',
+    caption: '프로젝트',
+  },
+  {
+    id: 'recall',
+    image: guideImage3,
+    title: '홈배너에 나를 위한\n맞춤 추천 북마크도 제공해요!',
+    caption: '오늘의 추천 북마크',
+  },
+];
 
 const Home = () => {
   const sliderRef = useRef(null);
@@ -19,13 +48,25 @@ const Home = () => {
   const [nickname, setNickname] = useState('사용자');
   const [recentLinks, setRecentLinks] = useState([]);
   const [projects, setProjects] = useState([]);
+  // 상태와 관계없이 프로젝트가 하나라도 있는지 (null: 아직 모름 → 가이드/리콜 둘 다 숨김)
+  const [hasAnyProject, setHasAnyProject] = useState(null);
   const [recallCards, setRecallCards] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
+
+  // 개발 서버에서만 /home?guide 로 가이드를 강제 노출 (프로젝트가 있는 계정으로 확인용)
+  const forceGuide =
+    import.meta.env.DEV && new URLSearchParams(window.location.search).has('guide');
+  const showGuide = forceGuide || hasAnyProject === false;
+  const slideCount = showGuide ? GUIDE_CARDS.length : recallCards.length;
 
   const openLink = (id) => navigate(`/link/${id}`);
 
   const openProjectDetail = (project) => {
     setSelectedProject(project);
+  };
+
+  const handleGuideClick = (card) => {
+    if (card.url) window.open(card.url, '_blank', 'noopener,noreferrer');
   };
 
   const fetchHomeData = async () => {
@@ -72,8 +113,12 @@ const Home = () => {
     }
 
     try {
-      const projectRes = await axios.get('/api/purpose-groups?status=IN_PROGRESS', { headers });
-      const rawProjects = projectRes.data?.data || projectRes.data || [];
+      // 전체를 한 번에 받아 가이드 노출 여부(프로젝트 1개 이상)와 진행 중 목록을 함께 계산
+      const projectRes = await axios.get('/api/purpose-groups', { headers });
+      const allProjects = projectRes.data?.data || projectRes.data || [];
+      const rawProjects = allProjects.filter((item) => item.status === 'IN_PROGRESS');
+
+      setHasAnyProject(allProjects.length > 0);
 
       const formattedProjects = rawProjects.map((item) => {
         const tags = item.categories
@@ -91,6 +136,8 @@ const Home = () => {
       setProjects(formattedProjects);
     } catch (error) {
       console.error('진행 중인 프로젝트를 불러오지 못했습니다.', error);
+      // 조회 실패 시에는 가이드 대신 기존 리콜 배너를 보여준다
+      setHasAnyProject(true);
     }
   };
 
@@ -108,7 +155,7 @@ const Home = () => {
   }, []);
 
   useEffect(() => {
-    if (recallCards.length <= 1 || isPaused) return;
+    if (slideCount <= 1 || isPaused) return;
 
     autoSlideTimerRef.current = setInterval(() => {
       const slider = sliderRef.current;
@@ -135,7 +182,7 @@ const Home = () => {
         clearInterval(autoSlideTimerRef.current);
       }
     };
-  }, [recallCards, isPaused]);
+  }, [slideCount, isPaused]);
 
   const handleScroll = (direction) => {
     const slider = sliderRef.current;
@@ -175,21 +222,28 @@ const Home = () => {
       </header>
 
       <main className="home-content">
+        {hasAnyProject !== null && (
         <section className="section today-section">
           <div className="section-title">
-            <h2>
-              {nickname}님을 위한 <span className="highlight">오늘의 링크 다시보기</span>
-            </h2>
+            {showGuide ? (
+              <h2>
+                {nickname}님을 위한 <span className="highlight guide-highlight">리위브 사용가이드</span>
+              </h2>
+            ) : (
+              <h2>
+                {nickname}님을 위한 <span className="highlight">오늘의 링크 다시보기</span>
+              </h2>
+            )}
           </div>
 
           <div
-            className={`slider-wrapper ${recallCards.length >= 3 ? 'has-arrows' : ''}`}
+            className={`slider-wrapper ${slideCount >= 3 ? 'has-arrows' : ''}`}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={() => setIsPaused(true)}
             onTouchEnd={() => setIsPaused(false)}
           >
-            {recallCards.length >= 3 && (
+            {slideCount >= 3 && (
               <button
                 className="slider-arrow left"
                 onClick={() => handleScroll('left')}
@@ -200,7 +254,22 @@ const Home = () => {
             )}
 
             <div className="card-slider" ref={sliderRef}>
-              {recallCards.length > 0 ? (
+              {showGuide ? (
+                GUIDE_CARDS.map((card) => (
+                  <div
+                    key={card.id}
+                    className={`today-card guide-card${card.url ? ' is-link' : ''}`}
+                    style={{ backgroundImage: `url(${card.image})` }}
+                    onClick={() => handleGuideClick(card)}
+                    role={card.url ? 'link' : undefined}
+                  >
+                    <div className="card-info">
+                      <h4>{card.title}</h4>
+                      <span className="card-tag">{card.caption}</span>
+                    </div>
+                  </div>
+                ))
+              ) : recallCards.length > 0 ? (
                 recallCards.map((card) => (
                   <div
                     key={card.purposeGroupId}
@@ -226,7 +295,7 @@ const Home = () => {
               )}
             </div>
 
-            {recallCards.length >= 3 && (
+            {slideCount >= 3 && (
               <button
                 className="slider-arrow right"
                 onClick={() => handleScroll('right')}
@@ -237,6 +306,7 @@ const Home = () => {
             )}
           </div>
         </section>
+        )}
 
         <section className="section project-section">
           <div className="section-header">
@@ -294,6 +364,8 @@ const Home = () => {
                   </div>
                   <div className="recent-info">
                     <p className="recent-title">{item.title}</p>
+                    {/* 목록 API가 summary를 내려주면 표시 (백엔드 반영 전에는 숨김) */}
+                    {item.summary && <p className="recent-summary">{item.summary}</p>}
                     <span className="recent-tag">#{item.categoryName || '미분류'}</span>
                   </div>
                 </div>

@@ -198,14 +198,15 @@ body,
             font-weight: 400;
             cursor: pointer;
 
+            // 선택된 카테고리는 흰색 칩으로 구분
             &.selected {
               border-radius: 100px;
-              border: 1px solid var(--black-2-box, #2B2D2B);
-              background: var(--black-2-box, #2B2D2B);
-              color: var(--Gray-7, #FBFDFB);
+              border: 1px solid #FFF;
+              background: #FFF;
+              color: #1D1F1E;
               font-family: Pretendard, sans-serif;
               font-size: 14px;
-              font-weight: 500;
+              font-weight: 600;
             }
           }
         }
@@ -213,6 +214,21 @@ body,
 
       &.status-section {
         gap: 15px;
+
+        .section-label-group {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+
+          .section-desc {
+            margin: 0;
+            color: #929292;
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 150%;
+            letter-spacing: -0.26px;
+          }
+        }
 
         .status-toggle-group {
           display: flex;

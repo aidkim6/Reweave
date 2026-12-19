@@ -334,6 +334,42 @@ html {
         align-items: flex-start;
         min-width: 0;
 
+        // 첫 번째 칸: 프로젝트 추가 카드 (점선 박스 + 아이콘)
+        &.create-card {
+          cursor: pointer;
+
+          .thumbnail-box.thumb.create-thumb {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1px dashed #5A5D5A;
+            transition: border-color 0.15s;
+
+            .create-plus {
+              color: #8E8E8E;
+              font-size: 32px;
+              font-weight: 300;
+              line-height: 1;
+            }
+          }
+
+          &:hover .create-thumb {
+            border-color: #8E8E8E;
+          }
+
+          .create-desc {
+            margin: 0;
+            color: #8E8E8E;
+            font-size: 12px;
+            line-height: 150%;
+            letter-spacing: -0.24px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+
         .thumbnail-box.thumb {
           position: relative;
           display: grid;

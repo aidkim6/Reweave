@@ -98,6 +98,13 @@ html {
         color: $primary-900;
       }
     }
+
+    // 사용 가이드 제목은 데스크톱에서도 강조색 없이 흰색
+    .guide-highlight {
+      @media (min-width: 768px) {
+        color: inherit;
+      }
+    }
   }
 
   .slider-wrapper {
@@ -259,6 +266,27 @@ html {
           }
         }
       }
+    }
+  }
+}
+
+// ---- 사용 가이드 카드 (프로젝트가 없을 때 리콜 배너 대신 노출) ----
+.today-section .slider-wrapper .card-slider .today-card.guide-card {
+  cursor: default;
+
+  &.is-link {
+    cursor: pointer;
+  }
+
+  .card-info {
+    h4 {
+      margin: 0 0 8px;
+    }
+
+    .card-tag {
+      display: block;
+      color: #B5B8B5;
+      opacity: 1;
     }
   }
 }
@@ -445,6 +473,21 @@ html {
           letter-spacing: -0.28px;
           margin: 0 0 4px 0;
           white-space: pre-line;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .recent-summary {
+          color: #B5B8B5;
+          font-family: Pretendard, sans-serif;
+          font-size: 13px;
+          font-weight: 400;
+          line-height: 150%;
+          letter-spacing: -0.26px;
+          margin: 0 0 4px 0;
           display: -webkit-box;
           -webkit-line-clamp: 2;
           -webkit-box-orient: vertical;

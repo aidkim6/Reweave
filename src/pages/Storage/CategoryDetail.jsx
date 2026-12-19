@@ -65,6 +65,7 @@ function CategoryDetail() {
                     id: b.bookmarkId,
                     title: b.title,
                     thumb: b.thumbnailUrl ?? '',
+                    summary: b.summary ?? '',
                 }))
             );
             setTotalCount(data.totalElements);
@@ -300,6 +301,7 @@ function CategoryDetail() {
                                     )}
                                 </div>
                                 <p className="card-title">{item.title}</p>
+                                {item.summary && <p className="card-summary">{item.summary}</p>}
                             </div>
                         );
                     })}

@@ -65,6 +65,7 @@ function ProjectDetail({ projectData, onClose }) {
                 id: b.bookmarkId,
                 title: b.title || '제목 없음',
                 thumb: b.thumbnailUrl || '',
+                summary: b.summary || '',
             }))
         );
         setTotalCount(data.totalElements ?? rawBookmarks.length);
@@ -416,6 +417,7 @@ function ProjectDetail({ projectData, onClose }) {
                                         )}
                                     </div>
                                     <p className="card-title">{item.title}</p>
+                                    {item.summary && <p className="card-summary">{item.summary}</p>}
                                 </div>
                             );
                         })

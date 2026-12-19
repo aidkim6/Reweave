@@ -131,6 +131,7 @@ function StorageSearch() {
                                             )}
                                         </div>
                                         <p className="result-name">{item.title}</p>
+                                        {item.summary && <p className="result-summary">{item.summary}</p>}
                                     </div>
                                 ))}
                             </div>

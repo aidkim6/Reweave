@@ -39,7 +39,7 @@ const Project = () => {
   const [openMoreId, setOpenMoreId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const filterOptions = ['전체', '시작 전', '진행 중', '완료'];
+  const filterOptions = ['전체', '진행 중', '완료'];
 
   const statusToApi = {
     '시작 전': 'NOT_STARTED',
@@ -441,12 +441,40 @@ const Project = () => {
             </button>
             <p className="empty-project-desc">
               생성된 프로젝트가 없습니다. 버튼을 클릭하여<br />
-              새 카테고리를 생성해주세요
+              새 프로젝트를 생성해주세요
             </p>
           </section>
         ) : (
         <section className="project-grid-section">
           <div className="project-grid">
+            {/* 링크 저장(+) 버튼과 헷갈리지 않도록 프로젝트 추가는 첫 번째 카드로 노출 */}
+            <div
+              className="project-item-card create-card"
+              onClick={() => {
+                setEditingProject(null);
+                setViewMode('create');
+              }}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setEditingProject(null);
+                  setViewMode('create');
+                }
+              }}
+            >
+              <div className="thumbnail-box thumb create-thumb">
+                <span className="create-plus" aria-hidden="true">+</span>
+              </div>
+              <div className="card-body">
+                <div className="title-row">
+                  <span className="card-title">프로젝트 추가하기</span>
+                </div>
+                <p className="create-desc">지금 필요한 링크만 모아보기</p>
+              </div>
+            </div>
+
             {projectList.length === 0 ? (
               null
             ) : (
